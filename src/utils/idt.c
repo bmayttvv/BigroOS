@@ -26,7 +26,7 @@ void idt_set(unsigned char index, void (*base)(struct Registers*), unsigned shor
         .offset_low = ((unsigned int) base) & 0xFFFF,
         .offset_high = (((unsigned int) base) >> 16) & 0xFFFF,
         .selector = selector,
-        .type = flags | 0x60,
+        .type = flags | (index == 128 ? 0x60 : 0x00),
         .__ignored = 0
     };
 }

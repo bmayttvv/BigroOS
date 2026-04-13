@@ -7,26 +7,52 @@
 #include "utils/timer.h"
 #include "utils/util.h"
 #include "shell/shell.h"
+#include "fs/ext2/ext2.h"
+#include "multiboot.h"
+#include "mm/pmm.h"
+#include "mm/vmm.h"
+#include "mm/kheap.h"
 
 #define FPS 30
 
-void kernel_main(void) {
-	idt_init();
+void kernel_main(uint32_t magic, multiboot_info_t* mbi) {
+    idt_init();
     isr_init();
     irq_init();
-	terminal_initialize();
-	timer_init();
+    terminal_initialize();
+    timer_init();
     keyboard_init();
-	shell_initialize();
+    
+    if (magic != MULTIBOOT_BOOTLOADER_MAGIC) {
+        terminal_writestring("Invalid multiboot magic number!\n");
+        return;
+    }
 
+    uint32_t mem_size = (mbi->mem_upper * 1024) + 0x100000;
+    pmm_init(mem_size, 0x200000); 
+    pmm_init_region(0x0, 0x400000); // Reserve 0-4MB for kernel, bios, VGA, struct, etc.
 
-    unsigned int last_frame = 0, last = 0, last_key_press = 0;
-	char LastKeys[128] = { 0 };
+    vmm_init();
+    kheap_init();
+    
+    void* test_ptr = kmalloc(128);
+    if (test_ptr) {
+        terminal_writestring("Memory Management initialized successfully!\n");
+        kfree(test_ptr);
+    }
 
-	while(true) {
-		unsigned int x,y;
-		terminal_getcursorposition(&x, &y);
-		const unsigned int now = (unsigned int) timer_get();
+    // Initialize filesystem
+    ext2_init();
+    
+    shell_initialize();
+    
+    unsigned int last_frame = 0, last = 0;  // Removed unused last_key_press
+    char LastKeys[128] = { 0 };
+
+    while(true) {
+        size_t x, y;  // Changed from unsigned int to size_t
+        terminal_getcursorposition(&x, &y);
+        const unsigned int now = (unsigned int) timer_get();
 
         if (now != last) {
             last = now;

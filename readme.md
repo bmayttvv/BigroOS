@@ -77,9 +77,9 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - [x] Add More Keyboard Input like arrow keys
 - [x] Create a Shell
 - [x] Simple snake game
+- [x] Implement ext2 filesystem
+- [x] Storage
 - [ ] Get Input from Mouse
-- [ ] Storage
-- [ ] Implement ext4 filesystem (and might make my own)
 - [ ] Simple text editor
 
 ## Contact

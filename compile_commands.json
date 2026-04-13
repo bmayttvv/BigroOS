@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "file": "src/fs/ext2/ext2.c",
+    "arguments": [
+      "i686-elf-gcc",
+      "-c",
+      "src/fs/ext2/ext2.c",
+      "-o",
+      "bin/fs/ext2/ext2.o",
+      "-std=gnu99",
+      "-ffreestanding",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Isrc"
+    ],
+    "directory": "/Users/bisheralmasri/dev/c/boss",
+    "output": "bin/fs/ext2/ext2.o"
+  }
+]

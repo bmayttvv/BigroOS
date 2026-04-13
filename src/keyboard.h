@@ -2,7 +2,7 @@
 #define KEYBOARD_H
 
 #include <stdbool.h>
-#include "utils/util.h"
+// #include "utils/util.h"
 // TODO: some of this it 100% wrong lmao
 #define KEY_NULL 0
 #define KEY_ESC 27
@@ -11,18 +11,18 @@
 #define KEY_ENTER '\n'
 #define KEY_RETURN '\r'
 
-#define KEY_INSERT 0x90
-#define KEY_DELETE 0x91
-#define KEY_HOME 0x92
-#define KEY_END 0x93
-#define KEY_PAGE_UP 0x94
-#define KEY_PAGE_DOWN 0x95
-#define KEY_LEFT 0x4B
-#define KEY_UP 0x48
-#define KEY_RIGHT 0x4D
-#define KEY_DOWN 0x50
+#define KEY_INSERT 0x80
+#define KEY_DELETE 0x81
+#define KEY_HOME 0x82
+#define KEY_END 0x83
+#define KEY_PAGE_UP 0x84
+#define KEY_PAGE_DOWN 0x85
+#define KEY_LEFT 0x86
+#define KEY_UP 0x87
+#define KEY_RIGHT 0x88
+#define KEY_DOWN 0x89
 
-#define KEY_F1 0x80
+#define KEY_F1 0x8A
 #define KEY_F2 (KEY_F1 + 1)
 #define KEY_F3 (KEY_F1 + 2)
 #define KEY_F4 (KEY_F1 + 3)
@@ -75,8 +75,8 @@
 struct Keyboard {
     unsigned short mods;
     bool keys[128];
-    bool chars[128];
-    bool releasedchars[128];
+    bool chars[256];
+    bool releasedchars[256];
 };
 
 extern unsigned char keyboard_layout_us[2][128];

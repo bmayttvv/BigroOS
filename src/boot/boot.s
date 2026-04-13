@@ -18,6 +18,22 @@
 
     .section .text
 
+    /* Simple GDT */
+    .align 4
+    gdt_start:
+    gdt_null:
+        .long 0, 0
+    gdt_code:
+        .word 0xffff, 0
+        .byte 0, 0x9a, 0xcf, 0
+    gdt_data:
+        .word 0xffff, 0
+        .byte 0, 0x92, 0xcf, 0
+    gdt_end:
+
+    gdt_ptr:
+        .word gdt_end - gdt_start - 1
+        .long gdt_start
 
     .global idt_load
     .type idt_load, @function
@@ -91,6 +107,7 @@
     ISR_NO_ERR 45
     ISR_NO_ERR 46
     ISR_NO_ERR 47
+    ISR_NO_ERR 128
 
     /* defined in isr.c */
     .extern isr_handler
@@ -128,72 +145,42 @@
     .global _start
     .type _start, @function
     _start:
+        cli
+        
+        # Save multiboot magic (eax) and info pointer (ebx) into ecx and edx
+        # because the segment reloading below will clobber ax.
+        mov %eax, %ecx
+        mov %ebx, %edx
+        
+        # Load GDT
+        lgdt (gdt_ptr)
+        
+        # Perform long jump to set CS
+        ljmp $0x08, $.reload_segments
+        
+    .reload_segments:
+        # Set up data segments
+        mov $0x10, %ax
+        mov %ax, %ds
+        mov %ax, %es
+        mov %ax, %fs
+        mov %ax, %gs
+        mov %ax, %ss
+        
+        # Set up stack
         mov $stack_top, %esp
 
+        # push multiboot info (previously saved in edx, ecx)
+        push %edx
+        push %ecx
+
+        # Call kernel entry
         call kernel_main
 
+        # Infinity loop
         cli
     1:	hlt
         jmp 1b
 
     .size _start, . - _start
 
-        .section .text
-
-.code32
-.global _read_from_disk
-.type _read_from_disk, @function
-_read_from_disk:
-    # %ecx: sector
-    # %esi: buffer
-    # %edx: size (number of bytes)
-    push %esi    # Save buffer pointer
-    push %edx    # Save size
-
-    mov $0x02, %ah     # Read sector function
-    mov %dl, %al       # Number of sectors (size / 512)
-    shr $9, %al        # Divide by 512 to get sector count
-    mov $0x00, %ch     # Cylinder
-    mov $0x01, %cl     # Starting sector
-    mov $0x00, %dh     # Head
-    mov $0x00, %dl     # Drive (0 = first floppy drive)
-    int $0x13          # BIOS disk interrupt
-    
-    pop %edx           # Restore size
-    pop %esi           # Restore buffer pointer
-    ret
-
-read_disk_error:
-    # Simple error handling - you might want to expand this
-    mov $0, %eax       # Return 0 to indicate error
-    pop %edx
-    pop %esi
-    ret
-
-.code32
-.global _write_to_disk
-.type _write_to_disk, @function
-_write_to_disk:
-    # Similar implementation for write
-    push %esi    # Save buffer pointer
-    push %edx    # Save size
-
-    mov $0x03, %ah     # Write sector function
-    mov %dl, %al       # Number of sectors (size / 512)
-    shr $9, %al        # Divide by 512 to get sector count
-    mov $0x00, %ch     # Cylinder
-    mov $0x01, %cl     # Starting sector
-    mov $0x00, %dh     # Head
-    mov $0x00, %dl     # Drive (0 = first floppy drive)
-    int $0x13          # BIOS disk interrupt
-    
-    pop %edx           # Restore size
-    pop %esi           # Restore buffer pointer
-    ret
-    
-write_disk_error:
-    # Simple error handling - you might want to expand this
-    mov $0, %eax       # Return 0 to indicate error
-    pop %edx
-    pop %esi
-    ret

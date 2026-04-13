@@ -7,17 +7,11 @@ CompileFlags:
     - -Wextra
     - -nostdlib
     - -I${SRC}
-    - -target=i686-elf
+    - --target=i686-elf
     - -c
 
-CompileDatabase:
-  OnDisk: true
 
 Index:
   Background: Build
-  Threads: 6
 Diagnostics:
   UnusedIncludes: false
-
-HeaderInsertion:
-  IncludeBlocks: Regroup

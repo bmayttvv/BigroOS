@@ -1,6 +1,6 @@
 #include "keyboard.h"
 #include "utils/irq.h"
-#include "vga.h"
+// #include "vga.h"
 
 unsigned char keyboard_layout_us[2][128] = {
     {
@@ -60,7 +60,7 @@ void keyboard_init() {
 
 
 int keyboard_input_ready(void) {
-    for (int i = 0; i < 128; i++) {
+    for (int i = 0; i < 256; i++) {
         if (keyboard.chars[i]) {
             return 1;  // There is at least one key that was pressed
         }
@@ -69,7 +69,7 @@ int keyboard_input_ready(void) {
 }
 
 char get_keyboard_input(void) {
-    for (int i = 0; i < 128; i++) {
+    for (int i = 0; i < 256; i++) {
         if (keyboard.chars[i]) {
             keyboard.chars[i] = 0;  // Clear the key press
             return (char)i;         // Return the key that was pressed

@@ -1,7 +1,8 @@
 #include "isr.h"
+
 #include "idt.h"
 
-#define NUM_ISRS 48
+#define NUM_ISRS 129
 
 extern void _isr0(struct Registers*);
 extern void _isr1(struct Registers*);
@@ -51,121 +52,117 @@ extern void _isr44(struct Registers*);
 extern void _isr45(struct Registers*);
 extern void _isr46(struct Registers*);
 extern void _isr47(struct Registers*);
+extern void _isr128(struct Registers*);
 
 static void (*stubs[NUM_ISRS])(struct Registers*) = {
-    _isr0,
-    _isr1,
-    _isr2,
-    _isr3,
-    _isr4,
-    _isr5,
-    _isr6,
-    _isr7,
-    _isr8,
-    _isr9,
-    _isr10,
-    _isr11,
-    _isr12,
-    _isr13,
-    _isr14,
-    _isr15,
-    _isr16,
-    _isr17,
-    _isr18,
-    _isr19,
-    _isr20,
-    _isr21,
-    _isr22,
-    _isr23,
-    _isr24,
-    _isr25,
-    _isr26,
-    _isr27,
-    _isr28,
-    _isr29,
-    _isr30,
-    _isr31,
-    _isr32,
-    _isr33,
-    _isr34,
-    _isr35,
-    _isr36,
-    _isr37,
-    _isr38,
-    _isr39,
-    _isr40,
-    _isr41,
-    _isr42,
-    _isr43,
-    _isr44,
-    _isr45,
-    _isr46,
-    _isr47,
+    [0] = _isr0,   [1] = _isr1,   [2] = _isr2,   [3] = _isr3,   [4] = _isr4,   [5] = _isr5,   [6] = _isr6,
+    [7] = _isr7,   [8] = _isr8,   [9] = _isr9,   [10] = _isr10, [11] = _isr11, [12] = _isr12, [13] = _isr13,
+    [14] = _isr14, [15] = _isr15, [16] = _isr16, [17] = _isr17, [18] = _isr18, [19] = _isr19, [20] = _isr20,
+    [21] = _isr21, [22] = _isr22, [23] = _isr23, [24] = _isr24, [25] = _isr25, [26] = _isr26, [27] = _isr27,
+    [28] = _isr28, [29] = _isr29, [30] = _isr30, [31] = _isr31, [32] = _isr32, [33] = _isr33, [34] = _isr34,
+    [35] = _isr35, [36] = _isr36, [37] = _isr37, [38] = _isr38, [39] = _isr39, [40] = _isr40, [41] = _isr41,
+    [42] = _isr42, [43] = _isr43, [44] = _isr44, [45] = _isr45, [46] = _isr46, [47] = _isr47, [128] = _isr128
 };
 
-static const char *exceptions[32] = {
-    "Divide by zero",
-    "Debug",
-    "NMI",
-    "Breakpoint",
-    "Overflow",
-    "OOB",
-    "Invalid opcode",
-    "No coprocessor",
-    "Double fault",
-    "Coprocessor segment overrun",
-    "Bad TSS",
-    "Segment not present",
-    "Stack fault",
-    "General protection fault",
-    "Page fault",
-    "Unrecognized interrupt",
-    "Coprocessor fault",
-    "Alignment check",
-    "Machine check",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED",
-    "RESERVED"
-};
+static const char* exceptions[32] = {"Divide by zero",
+                                     "Debug",
+                                     "NMI",
+                                     "Breakpoint",
+                                     "Overflow",
+                                     "OOB",
+                                     "Invalid opcode",
+                                     "No coprocessor",
+                                     "Double fault",
+                                     "Coprocessor segment overrun",
+                                     "Bad TSS",
+                                     "Segment not present",
+                                     "Stack fault",
+                                     "General protection fault",
+                                     "Page fault",
+                                     "Unrecognized interrupt",
+                                     "Coprocessor fault",
+                                     "Alignment check",
+                                     "Machine check",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED",
+                                     "RESERVED"};
 
-static struct {
+static struct
+{
     unsigned int index;
     void (*stub)(struct Registers*);
 } isrs[NUM_ISRS];
 
-static void (*handlers[NUM_ISRS])(struct Registers*) = { 0 };
+static void (*handlers[NUM_ISRS])(struct Registers*) = {0};
 
-void isr_install(unsigned int i, void (*handler)(struct Registers*)) {
+void isr_install(unsigned int i, void (*handler)(struct Registers*))
+{
     handlers[i] = handler;
 }
 
 // referenced from start.S
-void isr_handler(struct Registers *regs) {
-    if (handlers[regs->int_no]) {
+void isr_handler(struct Registers* regs)
+{
+    if (handlers[regs->int_no])
+    {
         handlers[regs->int_no](regs);
     }
 }
 
-static void exception_handler(struct Registers *regs) {
-    
+#include "utils/util.h"
+#include "vga.h"
+
+static void exception_handler(struct Registers* regs)
+{
+    terminal_writestring("EXCEPTION: ");
+    if (regs->int_no < 32)
+    {
+        terminal_writestring(exceptions[regs->int_no]);
+    }
+    else
+    {
+        terminal_writestring("Unknown");
+    }
+    terminal_writestring("\nHALTING");
+
+    CLI();
+    while (1)
+    {
+        asm("hlt");
+    }
 }
 
-void isr_init() {
-    for (unsigned int i = 0; i < NUM_ISRS; i++) {
-        isrs[i].index = i;
-        isrs[i].stub = stubs[i];
-        idt_set(isrs[i].index, isrs[i].stub, 0x08, 0x8E);
+void syscall_handler(struct Registers* regs) {
+    switch (regs->eax) {
+    case 0:
+        terminal_writestring((char*)regs->ebx);
+        break;
+    }
+}
+
+void isr_init()
+{
+    for (unsigned int i = 0; i < NUM_ISRS; i++)
+    {
+        if (stubs[i])
+        {
+            isrs[i].index = i;
+            isrs[i].stub = stubs[i];
+            idt_set(isrs[i].index, isrs[i].stub, 0x08, 0x8E);
+        }
     }
 
-    for (unsigned int i = 0; i < 32; i++) {
+    for (unsigned int i = 0; i < 32; i++)
+    {
         isr_install(i, exception_handler);
     }
+    isr_install(128, syscall_handler);
 }
