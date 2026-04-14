@@ -1,7 +1,7 @@
 #include "ext2.h"
 #include "utils/disk.h"
-#include "vga.h"
-#include "string_utils.h"
+#include "utils/vga.h"
+#include "utils/string_utils.h"
 
 #define BLOCK_SIZE 1024
 #define ROOT_INODE 2

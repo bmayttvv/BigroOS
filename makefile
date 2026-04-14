@@ -4,6 +4,7 @@ BIN = bin
 
 C_FILES := $(wildcard $(SRC)/**/*.c $(SRC)/*.c) \
            $(SRC)/shell/bin/bigroos/bigroos.c \
+		   $(SRC)/shell/bin/edit/edit.c \
            $(SRC)/shell/bin/snake/snake.c \
            $(SRC)/fs/ext2/ext2.c
 
@@ -29,10 +30,10 @@ disk.img: $(BIN)/myos.bin
 	./create_disk.sh
 
 run: disk.img
-	qemu-system-i386 -cdrom disk.img -hda fs.img -boot d
+	qemu-system-i386 -cdrom disk.img -hda fs.img -boot d -vga std
 
 run64: disk.img
-	qemu-system-x86_64 -cdrom disk.img -hda fs.img -boot d
+	qemu-system-x86_64 -cdrom disk.img -hda fs.img -boot d -vga std
 
 clean:
 	rm -f $(BIN)/*.o $(BIN)/myos.bin disk.img fs.img

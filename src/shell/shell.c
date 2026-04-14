@@ -1,18 +1,20 @@
 #include "shell.h"
 
 #include "bin/bigroos/bigroos.h"
+#include "bin/edit/edit.h"
 #include "bin/snake/snake.h"
 #include "fs/ext2/ext2.h"
-#include "keyboard.h"
-#include "string_utils.h"
+#include "utils/keyboard.h"
+#include "utils/string_utils.h"
 #include "utils/disk.h"
-#include "vga.h"
+#include "utils/vga.h"
 
 #define MAX_INPUT_SIZE 256
 #define MAX_HISTORY_SIZE 10
 
-const char* all_commands[] = {"echo",  "amogus", "flappy", "clear", "help", "bigroos", "snake", "testasm",
-                              "shell", "ls", "disktest", "touch", "diskspace", "write", "cat", NULL};
+const char* all_commands[] = {"echo", "flappy", "clear", "help", "bigroos", "snake", "testasm",
+                              "shell", "ls", "disktest", "touch", "diskspace", "write", "cat", "edit",
+                              NULL};
 
 typedef struct
 {
@@ -171,14 +173,6 @@ void execute_command(const char* command)
         terminal_writestring("\n");
         terminal_writestring(command + 5);
         terminal_writestring("\n");
-    }
-    else if (compare_strings(command, "amogus") == 0)
-    {
-        terminal_writestring("amogus");
-    }
-    else if (compare_strings(command, "flappy") == 0)
-    {
-        terminal_writestring("flappy");
     }
     else if (compare_strings(command, "") == 0)
     {
@@ -373,12 +367,26 @@ void execute_command(const char* command)
             }
         }
     }
+    else if (starts_with(command, "edit "))
+    {
+        const char* filename = command + 5;
+        while (*filename == ' ')
+            filename++;
+
+        if (*filename == '\0')
+        {
+            terminal_writestring("\nUsage: edit <filename>\n");
+        }
+        else
+        {
+            editor_open(filename);
+        }
+    }
+
     else if (compare_strings(command, "help") == 0)
     {
         terminal_writestring("\n");
         terminal_writestring("echo <str> - prints a string\n");
-        terminal_writestring("amogus - prints the amogus\n");
-        terminal_writestring("flappy - prints the flappy bird\n");
         terminal_writestring("clear - clears the screen\n");
         terminal_writestring("bigroos - prints the BigroOs startup message\n");
         terminal_writestring("snake - play the snake game\n");
@@ -389,6 +397,7 @@ void execute_command(const char* command)
         terminal_writestring("diskspace - show filesystem disk usage\n");
         terminal_writestring("write <filename> <data> - write data to a file\n");
         terminal_writestring("cat <filename> - display file contents\n");
+        terminal_writestring("edit <filename> - open basic text editor\n");
         terminal_writestring("help - prints this help\n");
     }
     else

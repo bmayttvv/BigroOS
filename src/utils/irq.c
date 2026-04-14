@@ -49,27 +49,38 @@ static void irq_remap() {
     outportb(PIC1_DATA, 0x04); // PIC2 at IRQ2
     outportb(PIC2_DATA, 0x02); // Cascade indentity
     outportb(PIC1_DATA, PIC_MODE_8086);
-    outportb(PIC1_DATA, PIC_MODE_8086);
+    outportb(PIC2_DATA, PIC_MODE_8086);
     outportb(PIC1_DATA, mask1);
     outportb(PIC2_DATA, mask2);
 }
 
 static void irq_set_mask(unsigned int i) {
     unsigned short port = i < 8 ? PIC1_DATA : PIC2_DATA;
-    unsigned char value = inportb(port) | (1 << i);
+    unsigned int bit = i < 8 ? i : i - 8;
+    unsigned char value = inportb(port) | (1 << bit);
     outportb(port, value);
 }
 
 static void irq_clear_mask(unsigned int i) {
     unsigned short port = i < 8 ? PIC1_DATA : PIC2_DATA;
-    unsigned char value = inportb(port) & ~(1 << i);
+    unsigned int bit = i < 8 ? i : i - 8;
+    unsigned char value = inportb(port) & ~(1 << bit);
     outportb(port, value);
 }
 
 void irq_install(unsigned int i, void (*handler)(struct Registers *)) {
+    if (i >= 16) {
+        return;
+    }
+
     CLI();
     handlers[i] = handler;
     irq_clear_mask(i);
+
+    if (i >= 8) {
+        irq_clear_mask(2);
+    }
+
     STI();
 }
 

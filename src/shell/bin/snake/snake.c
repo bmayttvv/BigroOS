@@ -1,5 +1,5 @@
-#include "vga.h"
-#include "keyboard.h"
+#include "utils/vga.h"
+#include "utils/keyboard.h"
 #include "utils/util.h"
 #include "utils/timer.h"
 

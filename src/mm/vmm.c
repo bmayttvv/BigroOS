@@ -1,6 +1,6 @@
 #include "vmm.h"
 #include "pmm.h"
-#include "string_utils.h"
+#include "utils/string_utils.h"
 
 uint32_t* page_directory;
 

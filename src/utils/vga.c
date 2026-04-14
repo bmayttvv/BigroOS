@@ -30,11 +30,9 @@ void terminal_setcursorposition(size_t x, size_t y)
 {
     uint16_t position = y * VGA_WIDTH + x;
 
-    // Send the high byte of the position
     outportb(VGA_INDEX_PORT, 0x0E);
     outportb(VGA_DATA_PORT, (position >> 8) & 0xFF);
 
-    // Send the low byte of the position
     outportb(VGA_INDEX_PORT, 0x0F);
     outportb(VGA_DATA_PORT, position & 0xFF);
 }

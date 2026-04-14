@@ -81,7 +81,3 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - [x] Storage
 - [ ] Get Input from Mouse
 - [ ] Simple text editor
-
-## Contact
-
-For any questions or inquiries, please contact [BISHER-AL-MASRI](https://github.com/BISHER-AL-MASRI).

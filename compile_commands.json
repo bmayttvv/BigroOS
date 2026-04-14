@@ -1,12 +1,12 @@
 [
   {
-    "file": "src/fs/ext2/ext2.c",
+    "file": "src/boot/kernel.c",
     "arguments": [
       "i686-elf-gcc",
       "-c",
-      "src/fs/ext2/ext2.c",
+      "src/boot/kernel.c",
       "-o",
-      "bin/fs/ext2/ext2.o",
+      "build/obj/boot/kernel.o",
       "-std=gnu99",
       "-ffreestanding",
       "-O2",
@@ -14,7 +14,7 @@
       "-Wextra",
       "-Isrc"
     ],
-    "directory": "/Users/bisheralmasri/dev/c/boss",
-    "output": "bin/fs/ext2/ext2.o"
+    "directory": "/Users/bisheralmasri/dev/c/BigroOS",
+    "output": "build/obj/boot/kernel.o"
   }
 ]
